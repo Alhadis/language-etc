@@ -117,7 +117,8 @@
 		tabType: "soft"
 
 ".source.psl,
- .source.smpl":
+ .source.smpl,
+ .source.indent-profile":
 	editor:
 		commentStart: "// "
 

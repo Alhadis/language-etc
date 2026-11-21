@@ -1,0 +1,218 @@
+name: "Indent Profile"
+scopeName: "source.indent-profile"
+fileTypes: ["indent.pro"]
+patterns: [include: "#main"]
+firstLineMatch: """(?x)
+	# Emacs modeline
+	-\\*-(?i:[ \\t]*(?=[^:;\\s]+[ \\t]*-\\*-)|(?:.*?[ \\t;]|(?<=-\\*-))[ \\t]*mode[ \\t]*:[ \\t]*)
+		(?i:indent[-_]?(?:pro(?:file)?|conf(?:ig)?))
+	(?=[ \\t;]|(?<![-*])-\\*-).*?-\\*-
+	
+	|
+	
+	# Vim modeline
+	(?:(?:^|[ \\t])(?:vi|Vi(?=m))(?:m[<=>]?[0-9]+|m)?|[ \\t]ex)(?=:(?=[ \\t]*set?[ \\t][^\\r\\n:]+:)|:(?![ \\t]*set?[ \\t]))
+	(?:(?:[ \\t]*:[ \\t]*|[ \\t])\\w*(?:[ \\t]*=(?:[^\\\\\\s]|\\\\.)*)?)*[ \\t:]
+	(?:filetype|ft|syntax)[ \\t]*=
+		(?i:indent)
+	(?=$|\\s|:)
+"""
+
+repository:
+	main:
+		patterns: [
+			{include: "source.c#comments"}
+			{include: "#type"}
+			{include: "#option"}
+		]
+
+
+	# Option specifications, with or without leading dashes
+	option:
+		patterns: [{
+			# Niladic short options: “-bab”
+			name:  "meta.option.short.niladic.$3.indent-profile"
+			match: """(?x) ^\\s*
+				((-)?
+				(as|n?bacc|badp?|bap|bbb|bbo|bc|bfda|bfde|blf|bli|bls|bl|brf|brs|br|bs|c\\+\\+|cdb|cdw|ce|cs
+				|dj|n?ee?i|n?fbs|fc1|fca|n?fcb|fnc|gnu|gts|hnl|h|kr|linux|lps|lp|nbadp?|nbap|nbbb|nbbo|nbc|nbfda|nbfde
+				|nbs|ncdb|ncdw|nce|ncs|ndj|nfc1|nfca|ngts|nhnl|nip|nlps|nlp|npcs|npmt|npro|nprs|npsl
+				|nsaf|nsai|nsaw|nsc|nsob|nss|ntac|nut|nv|orig|o|pal|par|pcs|pmt|prs|psl|saf|sai
+				|sar|saw|sc|slc|sob|ss|st|ta|troff|ut|v))
+				(?=$|\\s|/[/*])
+			"""
+			captures:
+				1: name: "variable.assignment.parameter.option.short.indent-profile"
+				2: name: "punctuation.definition.dash.short.option.indent-profile"
+		},{
+			# Niladic long options: “--brace-indent”
+			name:  "meta.option.long.niladic.$3.indent-profile"
+			match: """(?x) ^\\s*
+				((--)?
+				(align-with-spaces
+				|berkeley-style
+				|berkeley
+				|Bill-Shannon  # https://blog.dshr.org/2020/06/bill-shannon-rip.html
+				|blank-before-sizeof
+				|blank-lines-after-commas
+				|blank-lines-after-declarations
+				|blank-lines-after-ifdefs
+				|blank-lines-after-procedures
+				|blank-lines-after-procedure-declarations
+				|blank-lines-before-block-comments
+				|brace-indent
+				|braces-after-func-def-line
+				|braces-after-if-line
+				|braces-after-struct-decl-line
+				|braces-on-func-def-line
+				|braces-on-if-line
+				|braces-on-struct-decl-line
+				|break-after-boolean-operator
+				|break-before-boolean-operator
+				|break-function-decl-args-end
+				|break-function-decl-args
+				|c-plus-plus
+				|comment-delimiters-on-blank-lines
+				|continue-at-parentheses
+				|cuddle-do-while
+				|cuddle-else
+				|dont-break-function-decl-args-end
+				|dont-break-function-decl-args
+				|dont-break-procedure-type
+				|dont-cuddle-do-while
+				|dont-cuddle-else
+				|dont-format-comments
+				|dont-format-first-column-comments
+				|dont-indent-parameters
+				|dont-left-justify-declarations
+				|dont-line-up-parentheses
+				|dont-space-special-semicolon
+				|dont-star-comments
+				|dont-tab-align-comments
+				|fix-nested-comments
+				|format-all-comments
+				|format-first-column-comments
+				|gettext-strings
+				|gnu-style
+				|help
+				|honour-newlines
+				|ignore-newlines
+				|ignore-profile
+				|k-and-r-style
+				|kernighan-and-ritchie
+				|kernighan-and-ritchie-style
+				|leave-optional-blank-lines
+				|leave-preprocessor-space
+				|left-justify-declarations
+				|linux-style
+				|no-Bill-Shannon
+				|no-blank-before-sizeof
+				|no-blank-lines-after-commas
+				|no-blank-lines-after-declarations
+				|no-blank-lines-after-ifdefs
+				|no-blank-lines-after-procedure-declarations
+				|no-blank-lines-after-procedures
+				|no-blank-lines-before-block-comments
+				|no-comment-delimiters-on-blank-lines
+				|no-extra-expression-indentation
+				|no-gettext-strings
+				|no-parameter-indentation
+				|no-space-after-casts?
+				|no-space-after-for
+				|no-space-after-function-call-names
+				|no-space-after-if
+				|no-space-after-parentheses
+				|no-space-after-while
+				|no-tabs
+				|no-verbosity
+				|original-style
+				|original
+				|output-file
+				|output
+				|pointer-align-left
+				|pointer-align-right
+				|preserve-mtime
+				|procnames-start-lines
+				|remove-preprocessor-space
+				|single-line-conditionals
+				|space-after-cast
+				|space-after-for
+				|space-after-if
+				|space-after-parentheses
+				|space-after-procedure-calls
+				|space-after-while
+				|space-special-semicolon
+				|spaces-around-initializers
+				|standard-output
+				|start-left-side-of-comments
+				|swallow-optional-blank-lines
+				|usage
+				|use-tabs
+				|verbose
+				)) (?=$|\\s)
+			"""
+			captures:
+				1: name: "variable.assignment.parameter.option.long.indent-profile"
+				2: name: "punctuation.definition.dash.long.option.indent-profile"
+		},{
+			# Monadic short options: “-ts4”
+			name: "meta.option.short.monadic.$3.indent-profile"
+			match: """(?x) ^\\s*
+				((-)? (bli|cbi|cd|ci|cli|cp|c|di|d|il|ip|i|lc|ldi|l|ndj|pi|ppi|sbi|ts)) (\\d+)?
+				(?=$|\\s|/[*/])
+			"""
+			captures:
+				1: name: "variable.assignment.parameter.option.short.indent-profile"
+				2: name: "punctuation.definition.dash.short.option.indent-profile"
+				4: name: "constant.numeric.integer.argument.indent-profile"
+		},{
+			# Monadic long options: “--tab-size 4”
+			name: "meta.option.long.monadic.$3.indent-profile"
+			match: """(?x) ^\\s*
+				((--)?
+				(brace-indent
+				|case-brace-indentation
+				|case-indentation
+				|comment-indentation
+				|comment-line-length
+				|continuation-indentation
+				|declaration-comment-column
+				|declaration-indentation
+				|dont-left-justify-declarations
+				|else-endif-column
+				|extra-expression-indentation
+				|indentation-level
+				|indent-label
+				|indent-level
+				|label-offset
+				|line-comments-indentation
+				|line-length
+				|parameter-indentation
+				|paren-indentation
+				|preprocessor-indentation
+				|struct-brace-indentation
+				|tab-size))
+				(?:\\s* (\\d+))?
+				(?=$|\\s|/[*/])
+			"""
+			captures:
+				1: name: "variable.assignment.parameter.option.long.indent-profile"
+				2: name: "punctuation.definition.dash.long.option.indent-profile"
+				4: name: "constant.numeric.integer.argument.indent-profile"
+		},{
+			# Version option, which accepts both short *and* long-option dashes
+			match: "^\\s*((--?)?version)(?=$|\\s|/[*/])"
+			captures:
+				1: name: "variable.assignment.parameter.option.long.indent-profile"
+				2: name: "punctuation.definition.dash.long.option.indent-profile"
+		}]
+
+
+	# C type definitions: “-T typeName”
+	type:
+		name: "meta.typedef.indent-profile"
+		match: "^\\s*((-)?T)(?:\\s*((?!\\d)\\w+))?+(?=$|\\s*)"
+		captures:
+			1: name: "variable.assignment.parameter.option.short.indent-profile"
+			2: name: "punctuation.definition.dash.short.option.indent-profile"
+			3: name: "entity.name.type.indent-profile"
