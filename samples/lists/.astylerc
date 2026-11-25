@@ -1,0 +1,181 @@
+# Artistic Style configuration list: https://astyle.sourceforge.net/astyle.html
+
+# Brace style options
+--style=none
+-A1   --style=allman --style=bsd --style=break
+-A2   --style=java --style=attach
+-A3   --style=kr --style=k&r --style=k/r
+-A4   --style=stroustrup
+-A5   --style=whitesmith
+-A6   --style=ratliff --style=banner
+-A7   --style=gnu
+-A8   --style=linux --style=knf
+-A9   --style=horstmann --style=run-in
+-A10  --style=1tbs --style=otbs
+-A11  --style=pico
+-A12  --style=lisp --style=python
+-A14  --style=google
+-A15  --style=vtk
+-A16  --style=mozilla
+-A17  --style=webkit
+
+# Tab options
+--indent=none
+-s4      --indent=spaces=4      --indent=spaces
+-t  -t4  --indent=tab=4         --indent=tab
+-T  -T4  --indent=force-tab=4   --indent=force-tab
+-xT -xT4 --indent=force-tab-x=4 --indent=force-tab-x
+
+# Brace modify options
+--indent-lambda
+-xn  --attach-namespaces
+-xc  --attach-classes
+-xl  --attach-inlines
+-xa  --attach-extern-c
+-xV  --attach-closing-while
+-C   --indent-classes
+-xG  --indent-modifiers
+-S   --indent-switches
+-K   --indent-cases
+-N   --indent-namespaces
+-xE  --indent-extern-c
+-xU  --indent-after-parens
+-L   --indent-labels
+-xW  --indent-preproc-block
+-w   --indent-preproc-define
+-xw  --indent-preproc-cond
+-Y   --indent-col1-comments
+-xt4 --indent-continuation=4
+-m4  --min-conditional-indent=4
+-M4  --max-continuation-indent=4
+
+# Padding options
+-f  --break-blocks
+-F  --break-blocks=all
+-p  --pad-oper
+-xg --pad-comma
+--pad-include
+--pad-include=none
+--pad-negation
+--pad-negation=before
+--pad-paren / --pad-paren=in / --pad-paren=out / --pad-first-paren-out / --pad-paren=none
+	-P  --pad-paren
+	-d  --pad-paren=out
+	-xd --pad-first-paren-out
+	-D  --pad-paren=in
+	-U  --pad-paren=none
+-H  --pad-header
+-xo --pad-empty-paren
+--pad-brackets / --pad-brackets=in / --pad-brackets=out / --pad-brackets=none
+	--pad-brackets
+	--pad-brackets=in
+	--pad-brackets=out
+	--pad-brackets=none
+--pad-semicolon=none
+-xe  --delete-empty-lines
+-E   --fill-empty-lines
+--line-between-members
+--line-between-members=all
+--squeeze-lines=3
+--eof-newline
+--squeeze-ws
+--preserve-ws
+-k1 --align-pointer=type
+-k2 --align-pointer=middle
+-k3 --align-pointer=name
+-W0 --align-reference=none
+-W1 --align-reference=type
+-W2 --align-reference=middle
+-W3 --align-reference=name
+
+# Formatting options
+-y --break-closing-braces
+-e --break-elseifs
+--break-elseifs=no-indent
+-xb  --break-one-line-headers
+-j   --add-braces --add-braces=nested
+-J   --add-one-line-braces
+-xj  --remove-braces
+-xk  --remove-braces=one-line
+-xB  --break-return-type
+-xD  --break-return-type=decl
+-xf  --attach-return-type
+-xh  --attach-return-type=decl
+-O   --keep-one-line-blocks
+-o   --keep-one-line-statements
+-c   --convert-tabs
+-xy  --close-templates
+-xp  --remove-comment-prefix
+-xL  --break-after-logical
+-xC5 --max-code-length=120
+--max-code-length-mode=total
+--mode=c
+--mode=cs
+--mode=java
+--mode=objc
+--mode=js
+--mode=gsc
+
+# Objective-C Options
+-xM  --align-method-colon
+-xQ  --pad-method-prefix
+-xR  --pad-method-prefix=none
+-xq  --pad-return-type
+-xr  --pad-return-type=none
+-xS  --pad-param-type
+-xs  --pad-param-type=none
+-xP0 --pad-method-colon=none
+-xP1 --pad-method-colon=all
+-xP2 --pad-method-colon=after
+-xP3 --pad-method-colon=before
+
+# Other Options
+--suffix=.bak
+-n --suffix=none
+-r -R --recursive
+--dry-run
+--error-on-changes
+--accept-empty-list
+--include=####
+--exclude=####
+-i  --ignore-exclude-errors
+-xi --ignore-exclude-errors-x
+-X  --errors-to-stdout
+-Z  --preserve-date
+-v  --verbose
+-Q  --formatted
+-q  --quiet
+-z1 --lineend=windows
+-z2 --lineend=linux
+-z3 --lineend=macold
+
+# Deprecated options
+--style=bsd --style=break — equivalent to --style=allman
+--style=k&r --style=k/r   — equivalent to --style=kr
+--style=banner            — equivalent to --style=ratliff
+--style=knf               — equivalent to --style=linux
+--style=run-in            — equivalent to --style=horstmann
+--style=otbs              — equivalent to --style=1tbs
+--style=python            — equivalent to --style=lisp
+--mode=ghc                — equivalent to --mode=gsc
+--pad-paren-in            — equivalent to --pad-paren=in
+--pad-paren-out           — equivalent to --pad-paren=out
+--pad-brackets-in         — equivalent to --pad-brackets=in
+--pad-brackets-out        — equivalent to --pad-brackets=out
+--unpad-paren             — equivalent to --pad-paren=none
+--unpad-brackets          — equivalent to --pad-brackets=none
+--unpad-method-prefix     — equivalent to --pad-method-prefix=none
+--unpad-return-type       — equivalent to --pad-return-type=none
+--unpad-param-type        — equivalent to --pad-param-type=none
+--unpad-semicolon         — equivalent to --pad-semicolon=none
+--break-return-type-decl  — equivalent to --break-return-type=decl
+--attach-return-type-decl — equivalent to --attach-return-type=decl
+
+# Option clusters
+-qXZT4xt4xC120
+
+# Solitary, dashless options
+X
+Z
+errors-to-stdout
+preserve-date

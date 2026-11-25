@@ -1,0 +1,671 @@
+name: "Artistic Style Options File"
+scopeName: "source.astylerc"
+fileTypes: ["astylerc", "_astylerc"]
+patterns: [include: "#main"]
+
+repository:
+	main:
+		patterns: [
+			{include: "etc#commentStartHash"}
+			{include: "#braceStyles"}
+			{include: "#braceModifiers"}
+			{include: "#indentOptions"}
+			{include: "#paddingOptions"}
+			{include: "#formattingOptions"}
+			{include: "#objcOptions"}
+			{include: "#otherOptions"}
+			{include: "#shortOptions"}
+		]
+
+
+	# Decoupled patterns to make assigning lengthy scope-lists easier
+	opShort: match: ".+", name: "variable.assignment.parameter.option.short.astylerc"
+	opLong:  match: ".+", name: "variable.assignment.parameter.option.long.astylerc"
+	opDash:  match: "--", name: "punctuation.definition.dash.long.option.astylerc"
+
+
+	# Options that modify brace placement
+	braceModifiers:
+		patterns: [{
+			# Niladic options: “--indent-preproc-block”
+			name: "meta.option.brace-modifier.$3.astylerc"
+			match: "(?x) (?<=^|\\s|,|\\A\uFEFF) \\s*
+				((--)?
+				(attach-namespaces
+				|attach-classes
+				|attach-inlines
+				|attach-extern-c
+				|attach-closing-while
+				|indent-classes
+				|indent-modifiers
+				|indent-switches
+				|indent-cases
+				|indent-lambda
+				|indent-namespaces
+				|indent-extern-c
+				|indent-after-parens
+				|indent-labels
+				|indent-preproc-block
+				|indent-preproc-define
+				|indent-preproc-cond
+				|indent-col1-comments)
+				)(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+		},{
+			# Monadic options: “--indent-continuation=4”
+			name: "meta.option.brace-modifier.$3.astylerc"
+			match: "(?x) (?<=^|\\s|,|\\A\uFEFF) \\s*
+				((--)?
+				(indent-continuation
+				|min-conditional-indent
+				|max-continuation-indent)
+				)
+				(?:(=) (\\d+)?)?
+				(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				4: patterns: [include: "etc#eql"]
+				5: patterns: [include: "etc#intNoExp"]
+		}]
+
+
+	# Options to enable predefined brace styles
+	braceStyles:
+		name: "meta.option.brace-style.$4.astylerc"
+		match: "(?x) (?<=^|\\s|,|\\A\uFEFF) \\s*
+			((--)?style) (=)
+			(1tbs|allman|attach|banner|bsd|break|gnu|google|horstmann|java|k[&/]?r|knf
+			|linux|lisp|mozilla|none|otbs|pico|python|ratliff|run-in|stroustrup|vtk
+			|webkit|whitesmith)(?=$|\\s|,)"
+		captures:
+			1: patterns: [include: "#opLong"]
+			2: patterns: [include: "#opDash"]
+			3: patterns: [include: "etc#eql"]
+			4: name: "entity.long.option.name.curlrc"
+
+
+	# Options listed under “Formatting” in the AStyle docs
+	formattingOptions:
+		patterns: [{
+			# Language mode: “--mode=LANG”
+			name: "meta.option.formatting.mode.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?mode)(?:(=)(cs?|java|objc|js|ghc|gsc)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: name: "constant.language.option.astylerc"
+		},{
+			# Include/exclude (possibly quoted) pathnames: “--<include|exclude>=filepath”
+			name:  "meta.option.formatting.$3.astylerc"
+			begin: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?(include|exclude))(=)"
+			end:   "(?=$|\\s|,)"
+			beginCaptures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				4: patterns: [include: "etc#eql"]
+			patterns: [{
+				# Double-quoted pathname
+				name:  "string.quoted.double.filepath.astylerc"
+				begin: '\\G"'
+				end:   '"'
+				beginCaptures: 0: name: "punctuation.definition.string.begin.astylerc"
+				endCaptures:   0: name: "punctuation.definition.string.end.astylerc"
+				contentName: "constant.other.reference.link"
+			},{
+				# Single-quoted pathname
+				name:  "string.quoted.single.filepath.astylerc"
+				begin: "\\G'"
+				end:   "'"
+				beginCaptures: 0: name: "punctuation.definition.string.begin.astylerc"
+				endCaptures:   0: name: "punctuation.definition.string.end.astylerc"
+				contentName: "constant.other.reference.link"
+			},{
+				# Unquoted pathname
+				name:  "string.unquoted.filepath.astylerc"
+				begin: "\\G(?=[^'\"\\s])"
+				end:   "(?=$|\\s|,)"
+				contentName: "constant.other.reference.link"
+			}]
+		},{
+			# --max-code-length=NUM
+			name: "meta.option.formatting.max-code-length.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?max-code-length)(?:(=)(\\d+)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: patterns: [include: "etc#intNoExp"]
+		},{
+			# --max-code-length-mode=<code|total|ignore-side-comments>
+			name: "meta.option.formatting.max-code-length-mode.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?max-code-length-mode)(?:(=)(code|total|ignore-side-comments)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: name: "constant.language.option.astylerc"
+		},{
+			# --break-elseifs[=no-indent]
+			name: "meta.option.formatting.break-elseifs.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?break-elseifs)(?:(=)(no-indent)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: name: "constant.language.option.astylerc"
+		},{
+			# --remove-braces[=one-line]
+			name: "meta.option.formatting.remove-braces.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?remove-braces)(?:(=)(one-line)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: name: "constant.language.option.astylerc"
+		},{
+			# --<attach|break>-return-type[=decl]
+			name: "meta.option.formatting.$3.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?((?:attach|break)-return-type))(?:(=)(decl)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				4: patterns: [include: "etc#eql"]
+				5: name: "constant.language.option.astylerc"
+		},{
+			# --add-braces[=nested]
+			name: "meta.option.formatting.add-braces.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?add-braces)(?:(=)(nested)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: name: "constant.language.option.astylerc"
+		},{
+			# Other formatting options that don't take an argument
+			name: "meta.option.formatting.$3.astylerc"
+			match: "(?x) (?<=^|\\s|,|\\A\uFEFF) \\s*
+				((--)?
+				(add-one-line-braces
+				|break-after-logical
+				|break-closing-braces
+				|break-one-line-headers
+				|close-templates
+				|convert-tabs
+				|keep-one-line-blocks
+				|keep-one-line-statements
+				|remove-comment-prefix)
+				)(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+		}]
+
+
+	# Options to specify indentation sizes/styles
+	indentOptions:
+		name: "meta.option.indent-option.$4.astylerc"
+		match: "(?x) (?<=^|\\s|,|\\A\uFEFF) \\s*
+			((--)?indent) (=)
+			(spaces|tab|force-tab(?:-x)?|none(?!=))
+			(?:(=) (\\d+))? (?=$|\\s|,)"
+		captures:
+			1: patterns: [include: "#opLong"]
+			2: patterns: [include: "#opDash"]
+			3: patterns: [include: "etc#eql"]
+			4: name: "constant.language.option.astylerc"
+			5: patterns: [include: "etc#eql"]
+			6: patterns: [include: "etc#intNoExp"]
+
+
+	# Objective-C options
+	objcOptions:
+		patterns: [{
+			# --pad-method-colon=<none|all|after|before>
+			name: "meta.option.obj-c.pad-method-colon.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?pad-method-colon)(?:(=)(none|all|after|before)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: name: "constant.language.option.astylerc"
+		},{
+			# --pad-<method-prefix|return-type|param-type>[=none]
+			name: "meta.option.obj-c.$3.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?(pad-(?:method-prefix|(?:return|param)-type)))(?:(=)(none)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				4: patterns: [include: "etc#eql"]
+				5: name: "constant.language.option.astylerc"
+		},{
+			# --align-method-colon
+			name: "meta.option.obj-c.align-method-colon.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?align-method-colon)(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+		}]
+
+
+	# Miscellaneous options
+	otherOptions:
+		patterns: [{
+			# Suffix appended to the names of backup files: “--suffix=<none|STRING>”
+			name: "meta.option.other.suffix.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?suffix)(?:(=)(?:(none)|(\\S+))?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: name: "constant.language.option.astylerc"
+				5: name: "string.unquoted.backup-file.suffix.astylerc"
+		},{
+			# Line terminators: “--lineend=<linux|windows|macold>”
+			name: "meta.option.other.lineend.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?lineend)(?:(=)(linux|windows|macold)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: name: "constant.language.option.astylerc"
+		},{
+			# Other options that don't take an argument
+			name: "meta.option.other.$3.astylerc"
+			match: "(?x) (?<=^|\\s|,|\\A\uFEFF) \\s*
+				((--)?
+				(accept-empty-list
+				|dry-run
+				|error-on-changes
+				|errors-to-stdout
+				|formatted
+				|ignore-exclude-errors(?:-x)?
+				|preserve-date
+				|quiet
+				|recursive
+				|verbose)
+				)(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+		}]
+
+
+	# Options specifying the presence/absence of extra spaces
+	paddingOptions:
+		patterns: [{
+			# --break-blocks[=all]
+			name: "meta.option.padding.break-blocks.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?break-blocks)(?:(=)(all)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: name: "constant.language.option.astylerc"
+		},{
+			# --pad-<oper|comma|empty-paren|header>
+			name: "meta.option.padding.$3.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?(pad-(?:comma|empty-paren|header|oper)))(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+		},{
+			# --pad-include[=none], --pad-semicolon=none
+			name: "meta.option.padding.$3.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?(pad-(?:include|semicolon(?==))))(?:(=)(none)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				4: patterns: [include: "etc#eql"]
+				5: name: "constant.language.option.astylerc"
+		},{
+			# --pad-negation[=before]
+			name: "meta.option.padding.pad-negation.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?pad-negation)(?:(=)(before)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: name: "constant.language.option.astylerc"
+		},{
+			# --pad-paren[=MODE], --pad-first-paren-out
+			name: "meta.option.padding.$3.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?(pad-(?:brackets|paren)|pad-first-paren-out(?!=)))(?:(=)(in|out|none)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				4: patterns: [include: "etc#eql"]
+				5: name: "constant.language.option.astylerc"
+		},{
+			# --line-between-members[=all]
+			name: "meta.option.padding.line-between-members.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?line-between-members)(?:(=)(all)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: name: "constant.language.option.astylerc"
+		},{
+			# --squeeze-lines=NUM
+			name: "meta.option.padding.squeeze-lines.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?squeeze-lines)(?:(=)(\\d+)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				3: patterns: [include: "etc#eql"]
+				4: patterns: [include: "etc#intNoExp"]
+		},{
+			# --align-<pointer|reference>=<none|type|middle|name>
+			name: "meta.option.padding.$3.astylerc"
+			match: "(?<=^|\\s|,|\\A\uFEFF)\\s*((--)?(align-(?:pointer(?!=none)|reference)))(?:(=)(none|type|middle|name)?)?(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+				4: patterns: [include: "etc#eql"]
+				5: name: "constant.language.option.astylerc"
+		},{
+			# Every other padding option that doesn't take an argument
+			name: "meta.option.padding.$3.astylerc"
+			match: "(?x) (?<=^|\\s|,|\\A\uFEFF) \\s*
+				((--)?
+				((?:delete|fill)-empty-lines
+				|eof-newline
+				|pad-(?:brackets|paren)-(?:in|out)
+				|unpad-(?:brackets|paren|method-prefix|return-type|param-type|semicolon)
+				|(?:attach|break)-return-type-decl
+				|(?:squeeze|preserve)-ws)
+				)(?=$|\\s|,)"
+			captures:
+				1: patterns: [include: "#opLong"]
+				2: patterns: [include: "#opDash"]
+		}]
+
+
+	# Short options
+	shortOptions:
+		patterns: [
+			{include: "#shortOptionBundle"}
+			{include: "#shortOptionDashless"}
+		]
+
+
+	# Bundled short options
+	shortOptionBundle:
+		name:  "meta.option-bundle.astylerc"
+		begin: "(?<=^|\\s|,|\\A\uFEFF)\\s*((-))"
+		end:   "(?=$|\\s|,)"
+		beginCaptures:
+			1: name: "variable.assignment.parameter.option.short.astylerc"
+			2: name: "punctuation.definition.dash.short.option.astylerc"
+		patterns: [include: "#shortOption"]
+
+
+	# Short-form option without a leading dash; cannot be bundled
+	shortOptionDashless:
+		match: "(?x) (?<=^|\\s|,|\\A\uFEFF) \\s*
+			( A(?!13)(?:1[0-7]|[1-9])
+			| (?:s(?=\\d)|t|x?T)\\d*
+			| (?:x[tC]|m|M)\\d+
+			| [kz][1-3]
+			| (?:W|xP)[0-3]
+			| x[BDEGLMQRSUVWabcdefghijklnopqrswy]
+			| [CDEFHJKLNOPQRSUXYZcdefijnopqrvwy]
+			)(?=$|\\s|,)"
+		captures:
+			1: patterns: [include: "#shortOption"]
+
+
+	# Short-form versions of --long-form=options
+	shortOption:
+		patterns: [{
+			# -m4, -M4, -xt4
+			name: "meta.option.brace-modifier.$1.astylerc"
+			match: "(m|M|xt)(\\d+)"
+			captures:
+				1: patterns: [include: "#opShort"]
+				2: patterns: [include: "etc#intNoExp"]
+		},{
+			# -xC100
+			name: "meta.option.formatting.max-code-length.astylerc"
+			match: "(xC)(\\d+)"
+			captures:
+				1: patterns: [include: "#opShort"]
+				2: patterns: [include: "etc#intNoExp"]
+		},{
+			# -s4, -t4, -T4, -xT4
+			name: "meta.option.indent-option.$1.astylerc"
+			match: "(s(?=\\d)|t|x?T)(\\d+)?"
+			captures:
+				1: patterns: [include: "#opShort"]
+				2: patterns: [include: "etc#intNoExp"]
+		},{
+			name: "meta.option.brace-modifier.$1.astylerc"
+			match: "([CKLNSYw]|x[EGUVWaclnw])"
+			captures:
+				1: patterns: [include: "#opShort"]
+		},{
+			# Short options for enabling preset brace-styles: -A1 … -A17
+			name: "meta.option.brace-style.${1:/downcase}.astylerc"
+			match: "(A(?!13)(?:1[0-7]|[1-9]))"
+			captures:
+				1: patterns: [include: "#opShort"]
+		},{
+			# -f, -F
+			name: "meta.option.padding.break-blocks.$1.astylerc"
+			match: "(f|F)"
+			captures:
+				1: patterns: [include: "#opShort"]
+		},{
+			# -p
+			name: "meta.option.padding.pad-oper.astylerc"
+			match: "p"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xg
+			name: "meta.option.padding.pad-comma.astylerc"
+			match: "xg"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -D, -P, -U, -d, -xd
+			name: "meta.option.padding.pad-paren.$1.astylerc"
+			match: "([DPUd]|xd)"
+			captures:
+				1: patterns: [include: "#opShort"]
+		},{
+			# -H
+			name: "meta.option.padding.pad-header.astylerc"
+			match: "H"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xo
+			name: "meta.option.padding.pad-empty-paren.astylerc"
+			match: "xo"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xe
+			name: "meta.option.padding.delete-empty-lines.astylerc"
+			match: "xe"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -k1, -k2, -k3
+			name: "meta.option.padding.align-pointer.astylerc"
+			match: "k[1-3]"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -W0, -W1, -W2, -W3
+			name: "meta.option.padding.align-reference.astylerc"
+			match: "W[0-3]"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xb
+			name: "meta.option.formatting.break-one-line-headers.astylerc"
+			match: "xb"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xj, -xk
+			name: "meta.option.formatting.remove-braces.astylerc"
+			match: "x[jk]"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xB, -xD
+			name: "meta.option.formatting.break-return-type.astylerc"
+			match: "x[BD]"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xy
+			name: "meta.option.formatting.close-templates.astylerc"
+			match: "xy"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xp
+			name: "meta.option.formatting.remove-comment-prefix.astylerc"
+			match: "xp"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xL
+			name: "meta.option.formatting.break-after-logical.astylerc"
+			match: "xL"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xf, -xh
+			name: "meta.option.formatting.attach-return-type.astylerc"
+			match: "x[fh]"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xM
+			name: "meta.option.obj-c.align-method-colon.astylerc"
+			match: "xM"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xQ, -xR
+			name: "meta.option.obj-c.pad-method-prefix.astylerc"
+			match: "x[QR]"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xq, -xr
+			name: "meta.option.obj-c.pad-return-type.astylerc"
+			match: "x[qr]"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xS, -xs
+			name: "meta.option.obj-c.pad-param-type.astylerc"
+			match: "x[Ss]"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xP0 … -xP3
+			name: "meta.option.obj-c.pad-method-colon.astylerc"
+			match: "xP[0-3]"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -z1, -z2, -z3
+			name: "meta.option.other.lineend.astylerc"
+			match: "z[1-3]"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -xi, -i
+			name: "meta.option.other.ignore-exclude-errors.astylerc"
+			match: "x?i"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -E
+			name: "meta.option.padding.fill-empty-lines.astylerc"
+			match: "E"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -j, -J
+			name: "meta.option.formatting.add-braces.astylerc"
+			match: "j|J"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -O, -o
+			name: "meta.option.formatting.keep-one-line.astylerc"
+			match: "O|o"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -c
+			name: "meta.option.formatting.convert-tabs.astylerc"
+			match: "c"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -e
+			name: "meta.option.formatting.break-elseifs.astylerc"
+			match: "e"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -X
+			name: "meta.option.other.errors-to-stdout.astylerc"
+			match: "X"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -Z
+			name: "meta.option.other.preserve-date.astylerc"
+			match: "Z"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -v
+			name: "meta.option.other.verbose.astylerc"
+			match: "v"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -Q
+			name: "meta.option.other.formatted.astylerc"
+			match: "Q"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -q
+			name: "meta.option.other.quiet.astylerc"
+			match: "q"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -y
+			name: "meta.option.formatting.break-closing-braces.astylerc"
+			match: "y"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -n
+			name: "meta.option.other.no-suffix.astylerc"
+			match: "n"
+			captures:
+				0: patterns: [include: "#opShort"]
+		},{
+			# -r, -R
+			name: "meta.option.other.recursive.astylerc"
+			match: "r|R"
+			captures:
+				0: patterns: [include: "#opShort"]
+		}]

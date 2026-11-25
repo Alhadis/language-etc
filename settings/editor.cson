@@ -1,4 +1,5 @@
-".source.cpan-mirror,
+".source.astylerc,
+ .source.cpan-mirror,
  .source.cpan-skiplist,
  .source.curlrc,
  .source.dotenv,
