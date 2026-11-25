@@ -4,6 +4,7 @@ fileTypes: [
 	"ackrc"
 	"opts"
 	"ert-runner"
+	"perltidyrc"
 	"youtube-dl.conf",       "yt-dlp.conf"
 	"youtube-dl/config",     "yt-dlp/config"
 	"youtube-dl/config.txt", "yt-dlp/config.txt"
