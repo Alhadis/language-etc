@@ -276,12 +276,9 @@ repository:
 			1: name: "variable.parameter.assignment.gitconfig"
 			2: name: "keyword.operator.assignment.key-value.gitconfig"
 		patterns: [{
-			name:  "meta.uuid.gitconfig"
-			match: "(?i)\\G({)([0-9A-F](?:-?[0-9A-F]){31})(})"
+			match: "(?i)\\G({[0-9A-F](?:-?[0-9A-F]){31}})"
 			captures:
-				1: patterns: [include: "etc#bracket"]
-				2: patterns: [include: "etc#dash", {include: "etc#hexNoSign"}]
-				3: patterns: [include: "etc#bracket"]
+				1: patterns: [include: "etc#uuid"]
 		}, include: "#variableInnards"]
 	
 	

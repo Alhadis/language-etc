@@ -1,0 +1,237 @@
+# MIB-style `field=value` assignments used by sysctl.conf(5) and syntactically-similar configs
+name: "sysctl(8) settings"
+scopeName: "source.sysctl"
+fileTypes: ["sysctl.conf", "wsconsctl.conf"]
+patterns: [include: "#main"]
+firstLineMatch: """(?x)
+	# Emacs modeline
+	-\\*-(?i:[ \\t]*(?=[^:;\\s]+[ \\t]*-\\*-)|(?:.*?[ \\t;]|(?<=-\\*-))[ \\t]*mode[ \\t]*:[ \\t]*)
+		(?i:sysctl)
+	(?=[ \\t;]|(?<![-*])-\\*-).*?-\\*-
+
+	|
+
+	# Vim modeline
+	(?:(?:^|[ \\t])(?:vi|Vi(?=m))(?:m[<=>]?[0-9]+|m)?|[ \\t]ex)(?=:(?=[ \\t]*set?[ \\t][^\\r\\n:]+:)|:(?![ \\t]*set?[ \\t]))
+	(?:(?:[ \\t]*:[ \\t]*|[ \\t])\\w*(?:[ \\t]*=(?:[^\\\\\\s]|\\\\.)*)?)*[ \\t:]
+	(?:filetype|ft|syntax)[ \\t]*=
+		(?i:sysctl)
+	(?=$|\\s|:)
+"""
+injections:
+	"L:meta.field.setting.display.font.sysctl":
+		patterns: [{
+			match: "(?<==)\\s*(\\S.*)(?=\\s*(?:$|#))"
+			captures:
+				1: name: "entity.name.font.wsconsctl"
+		}]
+	"L:source.sysctl meta.field.setting.machdep - meta.feature-list":
+		patterns: [{
+			name:  "meta.feature-list.sysctl"
+			begin: "(?<=features=)\\s*(?=[^\\s#])"
+			end:   "(?=\\s*(?:$|#))"
+			patterns: [{
+				name: "constant.language.cpu-feature.sysctl"
+				match: "[\\w.]+"
+			}]
+		}]
+
+repository:
+	main:
+		patterns: [
+			{include: "etc#comment"}
+			{include: "#field"}
+		]
+
+
+	# Section 1: Field assignments
+
+	# Setting field: “ns.prop.subprop.”
+	field:
+		name:  "meta.field.setting.${1:/downcase}.${3:/downcase}.sysctl"
+		begin: "^\\s*(\\w+)((?:\\.\\w+)*?\\.)(\\w+)\\s*([-+]?=)"
+		end:   "(?=\\s*(?:$|#))"
+		beginCaptures:
+			1: name: "storage.type.namespace.prefix.sysctl"
+			2: patterns: [{
+				name: "meta.delimiter.property.period.sysctl"
+				match: "\\."
+				captures:
+					0: name: "punctuation.accessor.dot.period.sysctl"
+			},{
+				name: "variable.property.object.other.sysctl"
+				match: "\\w+"
+			}]
+			3: name: "variable.property.other.sysctl"
+			4: patterns: [
+				{include: "etc#eqlAdd"}
+				{include: "etc#eqlSubtract"}
+				{include: "etc#eql"}
+			]
+		patterns: [
+			{include: "#opaqueValue"}
+			{include: "#value"}
+		]
+
+
+	# Contents of an opaque setting normally hidden by default
+	opaqueValue:
+		name: "meta.opaque-value.sysctl"
+		match: """(?x) \\G
+			(
+				(Format(:))
+				(?>
+					# “Format:-” is valid
+					(-)(?=\\s)
+					|
+					# … as are “Format: ” and “Format:,”
+					(?!\\s) ([^\\s,#]*)
+					(?:
+						(,)
+						(?:
+							(enum|sizeof|struct|(?:un)?signed|union)
+							\\s+ (?=[^\\s,#])
+						)?
+						([^\\s,#]+)?
+					)?
+				)?
+			) \\s+
+			((Length(:)) (\\d+)) \\s+
+			((Dump(:))  (0x[0-9A-Fa-f]+) (\\.{3})?)
+			(?=\\s*(?:$|\\#))
+		"""
+		captures:
+			# Format:S,type_name
+			1:  name: "meta.field.format.sysctl"
+			2:  name: "entity.name.tag.field.sysctl"
+			3:  patterns: [include: "etc#kolon"]
+			4:  name: "constant.language.format.null-value.sysctl"
+			5:  name: "constant.language.format.sysctl"
+			6:  patterns: [include: "etc#comma"]
+			7:  patterns: [include: "source.c#storage_types"]
+			8:  name: "entity.name.type.sysctl"
+
+			# Length:3887355363
+			9:  name: "meta.field.length.sysctl"
+			10: name: "entity.name.tag.field.sysctl"
+			11: patterns: [include: "etc#kolon"]
+			12: patterns: [include: "etc#intNoExp"]
+
+			# Dump:0xF90C000000000000...
+			13: name: "meta.field.dump-preview.sysctl"
+			14: name: "entity.name.tag.field.sysctl"
+			15: patterns: [include: "etc#kolon"]
+			16: patterns: [include: "etc#hexNoSign"]
+			17: patterns: [include: "etc#ellipsis"]
+
+
+	# Values with strings containing ostensible property assignments (“foo = some_value”)
+	subfield:
+		applyEndPatternLast: yes
+		name:  "meta.subfield.sysctl"
+		begin: "\\b(?!\\d+:\\d{2})(\\w+)\\s*(=|:)\\s*(?=\\S)"
+		end:   "(?!\\G)"
+		beginCaptures:
+			1: name: "entity.name.tag.subfield"
+			2: patterns: [{include: "etc#eql"}, include: "etc#kolon"]
+		patterns: [
+			{include: "#value"}
+
+			match: "\\s+((\\()encrypted(\\)))(?=\\s*(?:$|#))"
+			captures:
+				1: name: "string.unquoted.parenthetical.sysctl"
+				2: name: "punctuation.definition.string.begin.sysctl"
+				3: name: "punctuation.definition.string.end.sysctl"
+		]
+
+
+	# Stuff assigned to a field or subfield
+	value:
+		patterns: [
+			{include: "#subfield"}
+			{include: "#dateString"}
+			{include: "#timeCode"}
+			{include: "#byteSize"}
+			{include: "#percentage"}
+			{include: "etc#uuid"}
+			{include: "etc#bracket"}
+			{include: "etc#hex"}
+			{include: "etc#comma"}
+			{include: "etc#num"}
+			{include: "etc#colon"}
+			{include: "#strings"}
+
+			# Highlight anything else as a string
+			match: "\\G\\s*(\\S.*?)(?=\\s*(?:$|#))"
+			captures:
+				1: name: "string.unquoted.sysctl"
+		]
+
+
+	# Section 2: Tokens matched in setting values
+
+	# A numerical value followed by a filesize modifier (K, M, G, T)
+	byteSize:
+		match: "([-+]?\\d+(?:\\.\\d+)?)(K|M|G|T)"
+		captures:
+			1: patterns: [include: "etc#num"]
+			2: name: "keyword.other.unit.filesize.sysctl"
+
+
+	# Date string formatted as per sprintf(3)'s "%c" conversion specifier
+	dateString:
+		name:  "meta.date-string.sysctl"
+		match: """(?x) (?:(?<=\\s)|\\G)
+			\\b   (Mon|Tue|Wed|Thu|Fri|Sat|Sun)
+			\\x20 (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)
+			\\x20 (\\x20[1-9]|[12][0-9]|3[01])
+			\\x20 ((?:0[0-9]|1[0-9]|2[0-3]):(?:[0-5][0-9]):(?:[0-5][0-9]))
+			\\x20 (\\d{4})
+		"""
+		captures:
+			1: name: "constant.language.date.week-day.sysctl"
+			2: name: "constant.language.date.month-day.sysctl"
+			3: name: "constant.language.date.month-name.sysctl"
+			4: name: "constant.language.date.timestamp.sysctl"
+			5: name: "constant.language.date.year.sysctl"
+
+
+	# A (possibly-signed) percentile value: 17.6%
+	percentage:
+		match: "([-+]?\\d+(?:\\.\\d+)?)(%)"
+		captures:
+			1: patterns: [include: "etc#num"]
+			2: name: "keyword.other.unit.percentage.sysctl"
+
+
+	# Quoted strings
+	strings:
+		patterns: [{
+			# Double-quoted
+			name:  "string.quoted.double.sysctl"
+			match: '\\G(")(.*)(")(?=\\s*(?:$|#))'
+			captures:
+				1: name: "punctuation.definition.string.begin.sysctl"
+				3: name: "punctuation.definition.string.end.sysctl"
+				2: patterns: [include: "etc#esc"]
+		},{
+			# Single-quoted
+			name:  "string.quoted.single.sysctl"
+			match: "\\G(')(.*)(')(?=\\s*(?:$|#))"
+			captures:
+				1: name: "punctuation.definition.string.begin.sysctl"
+				3: name: "punctuation.definition.string.end.sysctl"
+				2: patterns: [include: "etc#esc"]
+		}]
+
+
+	# Numeric timecode of the format H+:MM:SS (e.g., 0:59:20)
+	timeCode:
+		name:  "meta.timecode.sysctl"
+		match: "\\b(\\d+)(:)([0-5][0-9])(:)([0-5][0-9])(?=$|[\\s,#])"
+		captures:
+			1: name: "constant.numeric.time.hours.sysctl"
+			3: name: "constant.numeric.time.minutes.sysctl"
+			5: name: "constant.numeric.time.seconds.sysctl"
+			2: name: "meta.separator.timecode.sysctl", patterns: [include: "etc#colon"]
+			4: name: "meta.separator.timecode.sysctl", patterns: [include: "etc#colon"]

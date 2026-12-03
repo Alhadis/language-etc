@@ -280,6 +280,15 @@ repository:
 		name: "keyword.operator.assignment.key-value.equals-sign"
 		match: "="
 
+	# Equals sign prefixed with a plus symbol, indicating addition to an existing value
+	eqlAdd:
+		name: "keyword.operator.assignment.relative.add.increment.key-value.plus-equals"
+		match: "\\+="
+	
+	# Equals sign prefixed with a minus symbol, indicating subtraction from an existing value
+	eqlSubtract:
+		name: "keyword.operator.assignment.relative.subtract.decrement.key-value.minus-equals"
+		match: "[-−]="
 
 	# Floating point
 	float:
@@ -406,12 +415,12 @@ repository:
 	# Hexadecimal, +possibly-signed value
 	hex:
 		name: "constant.numeric.integer.int.hexadecimal.hex"
-		match: "[-+]?[A-Fa-f0-9]+"
+		match: "(?:(?<!\\w)[-+]|\\b)(?:0x)?[A-Fa-f0-9]+\\b"
 
 	# Hexadecimal, digits only
 	hexNoSign:
 		name: "constant.numeric.integer.int.hexadecimal.hex"
-		match: "[A-Fa-f0-9]+"
+		match: "\\b(?:0x)?[A-Fa-f0-9]+\\b"
 
 
 	# Integer
@@ -424,12 +433,12 @@ repository:
 	# Integer, exponential notation
 	intExp:
 		name:  "constant.numeric.integer.int.decimal.dec.exponential.scientific"
-		match: "[-+]?[0-9]+[eE][-+]?[0-9]+"
+		match: "(?:(?<!\\w)[-+]|\\b)[0-9]+[eE][-+]?[0-9]+\\b"
 	
 	# Integer, basic
 	intNoExp:
 		name:  "constant.numeric.integer.int.decimal.dec"
-		match: "[-+]?[0-9]+"
+		match: "(?:(?<!\\w)[-+]|\\b)[0-9]+\\b"
 	
 	
 	# Dot-separated numbers which quack like an IP address
@@ -894,6 +903,16 @@ repository:
 				3: name: "punctuation.separator.delimiter.scheme.url"
 				4: name: "punctuation.definition.link.end.url"
 		}]
+
+
+	# Universally Unique Identifier, optionally enclosed with braces
+	uuid:
+		name:  "meta.uuid"
+		match: "(?i)(?<![-0-9A-F{}])(?![-0-9A-F]+})({)?([0-9A-F](?:-?[0-9A-F]){31})(})?"
+		captures:
+			1: patterns: [include: "#bracket"]
+			2: patterns: [include: "#dash", {include: "#hexNoSign"}]
+			3: patterns: [include: "#bracket"]
 
 
 	# Semantic version string

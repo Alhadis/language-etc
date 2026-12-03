@@ -103,6 +103,7 @@ Supported formats
 * [x] [StringTemplate](https://www.stringtemplate.org/)
 * [ ] [`sudoers`](https://linux.die.net/man/5/sudoers)
 * [x] [SVG](https://developer.mozilla.org/en-US/docs/Web/SVG/Element)
+* [x] [`sysctl.conf`](http://man.openbsd.org/sysctl.conf.5)
 * [x] [Tags files](https://en.wikipedia.org/wiki/Ctags#Tags_file_formats)
 * [ ] [Terminfo](http://invisible-island.net/ncurses/ncurses.faq.html#which_terminfo)
 * [x] [Tor configuration files](https://www.mankier.com/1/tor#The_Configuration_File_Format)

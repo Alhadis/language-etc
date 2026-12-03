@@ -19,6 +19,7 @@
  .source.gimpres,
  .source.sieve,
  .source.shellcheckrc,
+ .source.sysctl,
  .source.torrc,
  .source.uri-list,
  .source.wgetrc":
